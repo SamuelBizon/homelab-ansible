@@ -1,0 +1,27 @@
+.env
+.env.*
+!.env.example
+.vault_pass
+*vault_pass*
+*.key
+*.pem
+id_rsa*
+id_ed25519*
+
+# Ansible
+*.retry
+ansible.log
+.ansible/
+facts_cache/
+
+# Python (if you use a venv for Ansible)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Editor & OS
+.vscode/
+*.swp
+*~
+.DS_Store

@@ -1,0 +1,10 @@
+| VMID | Name | Node | VLAN | IP |
+| :--- | :--- | :--- | :--- | :--- |
+{% for vm in (groups.proxmox_all_qemu | map('extract', hostvars) | sort(attribute='proxmox_vmid')) -%}
+{% set net = vm.proxmox_net0 | default({}) -%}
+{% set br = net.get('bridge', '-') -%}
+{% set tag = net.get('tag') -%}
+{% set vlan = br ~ ' (vlan' ~ tag ~ ')' if tag else br -%}
+{% set ip = (vm.proxmox_ipconfig0 | default({})).get('ip') or manual_ips.get(vm.proxmox_name, '-') -%}
+| {{ vm.proxmox_vmid }} | `{{ vm.proxmox_name }}` | {{ vm.proxmox_node }} | {{ vlan }} | `{{ ip.split('/')[0] }}` |
+{% endfor %}

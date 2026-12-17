@@ -1,0 +1,26 @@
+- hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    manual_ips:
+      sb-dc2-truenas: "10.102.2.110"
+  tasks:
+    - name: Pull networking repo
+      ansible.builtin.git:
+        repo: git@github.com:SamuelBizon/homelab-networking.git
+        dest: /tmp/homelab-networking
+      # check_mode: false
+
+    - name: Update VM table
+      ansible.builtin.blockinfile:
+        path: /tmp/homelab-networking/docs/ips.md
+        marker: "<!-- {mark} PROXMOX_VMS -->"
+        block: "{{ lookup('template', 'templates/vms.md.j2') }}"
+      register: updated
+
+    - name: Push changes
+      ansible.builtin.shell: |
+        git add docs/ips.md && git commit -m "docs: update VM inventory" && git push
+      args:
+        chdir: /tmp/homelab-networking
+      when: updated.changed
