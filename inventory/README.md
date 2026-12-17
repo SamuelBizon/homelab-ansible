@@ -11,3 +11,6 @@ ansible-playbook -i inventory/homelab.proxmox.yaml inventory/update-vm-inventory
 ansible-playbook -i inventory/homelab.proxmox.yaml inventory/update-vm-inventory.yaml --check --diff
 # + uncomment tasks.[0].checkmode
 ```
+
+### Proxmox
+- User -> `ansible@pve!inventory`
