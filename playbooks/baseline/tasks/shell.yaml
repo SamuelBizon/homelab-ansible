@@ -1,0 +1,10 @@
+- name: Add timestamps to bash history
+  ansible.builtin.lineinfile:
+    path: /etc/bash.bashrc
+    regexp: '^export HISTTIMEFORMAT='
+    line: 'export HISTTIMEFORMAT="%F %T "'
+
+- name: Make vim the default editor
+  community.general.alternatives:
+    name: editor
+    path: /usr/bin/vim.basic

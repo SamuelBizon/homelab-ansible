@@ -34,3 +34,8 @@
     src: motd.sh
     dest: /etc/update-motd.d/01-homelab
     mode: "0755"
+
+- name: Install fail2ban
+  ansible.builtin.apt:
+    name: fail2ban
+    state: present

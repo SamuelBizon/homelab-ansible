@@ -26,6 +26,15 @@
       ansible.builtin.import_tasks: tasks/ssh.yaml
       tags: ssh
 
+    - name: Shell
+      ansible.builtin.import_tasks: tasks/shell.yaml
+      tags: shell
+
+    - name: Node exporter
+      ansible.builtin.import_tasks: tasks/node_exporter.yaml
+      tags: node_exporter
+      when: inventory_hostname not in ['sb-dc2-prometheus-grafana']
+
   handlers:
     - name: Restart chrony
       ansible.builtin.service:

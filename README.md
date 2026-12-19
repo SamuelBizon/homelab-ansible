@@ -35,8 +35,7 @@ ansible-playbook playbooks/baseline/baseline.yaml --syntax-check
 
 #apply
 ansible-playbook playbooks/baseline/baseline.yaml #runs all tasks
-ansible-playbook playbooks/baseline/baseline.yaml --tags users
-ansible-playbook playbooks/baseline/baseline.yaml --tags packages
-ansible-playbook playbooks/baseline/baseline.yaml --tags time
+ansible-playbook playbooks/baseline/baseline.yaml --tags users #run only certain tasks
 ansible-playbook playbooks/baseline/baseline.yaml --limit sb-dc2-k8s-m1 #limit to certain host
+#after applying -> add host to prometheus node_exporter targets
 ```
