@@ -1,0 +1,15 @@
+- name: Set timezone
+  community.general.timezone:
+    name: "{{ baseline_timezone }}"
+
+- name: Install chrony
+  ansible.builtin.apt:
+    name: chrony
+    state: present
+
+- name: Use OPNsense as the preferred NTP server
+  ansible.builtin.copy:
+    dest: /etc/chrony/sources.d/opnsense.sources
+    content: "server {{ baseline_ntp_server }} iburst prefer\n"
+    mode: "0644"
+  notify: Restart chrony

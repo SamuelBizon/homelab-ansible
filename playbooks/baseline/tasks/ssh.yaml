@@ -1,0 +1,36 @@
+- name: Harden SSH
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-baseline.conf
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      X11Forwarding no
+      Banner /etc/issue.net
+    mode: "0644"
+    validate: /usr/sbin/sshd -t -f %s
+  notify: Reload SSH
+
+- name: Disable noisy login messages
+  ansible.builtin.file:
+    path: "/etc/update-motd.d/{{ item }}"
+    mode: "0644"
+  loop:
+    - 00-header
+    - 10-help-text
+    - 50-landscape-sysinfo
+    - 50-motd-news
+    - 91-release-upgrade
+
+- name: Hide ESM ads
+  ansible.builtin.copy:
+    dest: /var/lib/update-notifier/hide-esm-in-motd
+    content: ""
+    mode: "0644"
+  notify: Refresh update message
+
+- name: Install the login message
+  ansible.builtin.copy:
+    src: motd.sh
+    dest: /etc/update-motd.d/01-homelab
+    mode: "0755"

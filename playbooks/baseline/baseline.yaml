@@ -1,42 +1,39 @@
 - name: Baseline configuration
   hosts: all
   become: true
+  force_handlers: true
 
   vars_files:
     - vars/users.yaml
+    - vars/packages.yaml
+    - vars/time.yaml
+    - vars/ssh.yaml
 
   tasks:
-    - name: Manage users
-      ansible.builtin.user:
-        name: "{{ item.name }}"
-        uid: "{{ item.uid }}"
-        state: "{{ item.state }}"
-        comment: "{{ item.comment }}"
-        shell: "{{ item.shell }}"
-        groups: "{{ item.groups | default([]) }}"
-        append: false
-      loop: "{{ baseline_users }}"
+    - name: Users
+      ansible.builtin.import_tasks: tasks/users.yaml
+      tags: users
 
-    - name: Manage SSH keys
-      ansible.posix.authorized_key:
-        user: "{{ item.name }}"
-        key: "{{ item.ssh_keys | join('\n') }}"
-        exclusive: true
-      loop: "{{ baseline_users }}"
-      when: item.state == 'present'
+    - name: Packages
+      ansible.builtin.import_tasks: tasks/packages.yaml
+      tags: packages
 
-    - name: Allow passwordless sudo
-      ansible.builtin.copy:
-        dest: "/etc/sudoers.d/{{ item.name }}"
-        content: "{{ item.name }} ALL=(ALL) NOPASSWD:ALL\n"
-        mode: "0440"
-        validate: visudo --check --file=%s
-      loop: "{{ baseline_users }}"
-      when: item.state == 'present' and item.sudo
+    - name: Time
+      ansible.builtin.import_tasks: tasks/time.yaml
+      tags: time
 
-    - name: Remove sudo
-      ansible.builtin.file:
-        path: "/etc/sudoers.d/{{ item.name }}"
-        state: absent
-      loop: "{{ baseline_users }}"
-      when: item.state == 'absent' or not item.sudo
+    - name: SSH
+      ansible.builtin.import_tasks: tasks/ssh.yaml
+      tags: ssh
+
+  handlers:
+    - name: Restart chrony
+      ansible.builtin.service:
+        name: chrony
+        state: restarted
+    - name: Reload SSH
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded
+    - name: Refresh update message
+      ansible.builtin.command: /usr/lib/update-notifier/update-motd-updates-available --force

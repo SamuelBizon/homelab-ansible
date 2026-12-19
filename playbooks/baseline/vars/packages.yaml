@@ -1,0 +1,5 @@
+baseline_packages:
+  - vim
+  - curl
+  - htop
+  - qemu-guest-agent
