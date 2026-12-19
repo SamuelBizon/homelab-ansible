@@ -1,0 +1,42 @@
+- name: Baseline configuration
+  hosts: all
+  become: true
+
+  vars_files:
+    - vars/users.yaml
+
+  tasks:
+    - name: Manage users
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        uid: "{{ item.uid }}"
+        state: "{{ item.state }}"
+        comment: "{{ item.comment }}"
+        shell: "{{ item.shell }}"
+        groups: "{{ item.groups | default([]) }}"
+        append: false
+      loop: "{{ baseline_users }}"
+
+    - name: Manage SSH keys
+      ansible.posix.authorized_key:
+        user: "{{ item.name }}"
+        key: "{{ item.ssh_keys | join('\n') }}"
+        exclusive: true
+      loop: "{{ baseline_users }}"
+      when: item.state == 'present'
+
+    - name: Allow passwordless sudo
+      ansible.builtin.copy:
+        dest: "/etc/sudoers.d/{{ item.name }}"
+        content: "{{ item.name }} ALL=(ALL) NOPASSWD:ALL\n"
+        mode: "0440"
+        validate: visudo --check --file=%s
+      loop: "{{ baseline_users }}"
+      when: item.state == 'present' and item.sudo
+
+    - name: Remove sudo
+      ansible.builtin.file:
+        path: "/etc/sudoers.d/{{ item.name }}"
+        state: absent
+      loop: "{{ baseline_users }}"
+      when: item.state == 'absent' or not item.sudo

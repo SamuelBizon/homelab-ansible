@@ -2,18 +2,38 @@
 
 ### Table of Contents
 - [VM Inventory Playbook](#vm-inventory-playbook)
+- [Baseline Config Playbook](#baseline-config-playbook)
 
 ### VM Inventory Playbook
 This playbook generates Inventory of Proxmox VMs IPs, VLANs etc., and pushes it to homelab-networking repo.
+
 Proxmox user -> `ansible@pve!inventory`
+
 If VM doesn't use cloud-init, add it manually into playbook to `vars.manual_ips`.
 
-Usage:
+**Usage:**
 ```bash
 source .env
-ansible-playbook playbooks/docs/update-vm-inventory.yaml
+ansible-playbook --inventory inventory/homelab.proxmox.yaml playbooks/docs/update-vm-inventory.yaml
 
 #test only
-ansible-playbook playbooks/docs/update-vm-inventory.yaml --check --diff
+ansible-playbook --inventory inventory/homelab.proxmox.yaml playbooks/docs/update-vm-inventory.yaml --check --diff
 # + uncomment tasks.[0].checkmode
+```
+
+### Baseline Config Playbook
+This playbook configures the default configurations accross all VMs.
+
+**Usage:**
+```bash
+source .env
+
+#test commands
+ansible-inventory --graph
+ansible all --module-name ping
+ansible-playbook playbooks/baseline/baseline.yaml --syntax-check
+
+#apply
+ansible-playbook playbooks/baseline/baseline.yaml
+ansible-playbook playbooks/baseline/baseline.yaml --limit sb-dc2-k8s-m1
 ```
