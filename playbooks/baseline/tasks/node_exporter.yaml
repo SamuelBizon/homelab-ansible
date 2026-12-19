@@ -1,5 +1,7 @@
 - name: Install node_exporter
   ansible.builtin.apt:
-    name: prometheus-node-exporter
+    name:
+      - prometheus-node-exporter
+      - prometheus-node-exporter-collectors
     state: present
     install_recommends: false
