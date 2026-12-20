@@ -1,0 +1,29 @@
+- name: Prepare Kubernetes nodes
+  hosts: k8s
+  become: true
+
+  vars:
+    k8s_version: v1.37
+
+  tasks:
+    - name: Sysctl
+      ansible.builtin.import_tasks: tasks/sysctl.yaml
+      tags: sysctl
+
+    - name: Containerd
+      ansible.builtin.import_tasks: tasks/containerd.yaml
+      tags: containerd
+
+    - name: Kubernetes packages
+      ansible.builtin.import_tasks: tasks/kubernetes.yaml
+      tags: kubernetes
+
+    - name: Swap
+      ansible.builtin.import_tasks: tasks/swap.yaml
+      tags: swap
+
+  handlers:
+    - name: Restart containerd
+      ansible.builtin.service:
+        name: containerd
+        state: restarted

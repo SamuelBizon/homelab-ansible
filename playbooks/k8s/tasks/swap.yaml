@@ -1,0 +1,9 @@
+- name: Turn off swap now
+  ansible.builtin.command: swapoff --all
+  when: ansible_facts['swaptotal_mb'] > 0
+
+- name: Keep swap off after a reboot
+  ansible.builtin.replace:
+    path: /etc/fstab
+    regexp: '^([^#\s]\S*\s+\S+\s+swap\s.*)$'
+    replace: '# \1'

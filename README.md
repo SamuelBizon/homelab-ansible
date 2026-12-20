@@ -3,6 +3,7 @@
 ### Table of Contents
 - [VM Inventory Playbook](#vm-inventory-playbook)
 - [Baseline Config Playbook](#baseline-config-playbook)
+- [k8s Config Playbook](#k8s-config-playbook)
 
 ## VM Inventory Playbook
 - This playbook generates Inventory of Proxmox VMs IPs, VLANs etc., and pushes it to homelab-networking repo.
@@ -38,4 +39,14 @@ ansible-playbook playbooks/baseline/baseline.yaml #runs all tasks
 ansible-playbook playbooks/baseline/baseline.yaml --tags node_exporter #run only certain tasks
 ansible-playbook playbooks/baseline/baseline.yaml --limit sb-dc2-k8s-m1 #limit to certain host
 #after applying -> add host to prometheus node_exporter targets
+```
+
+## k8s Config Playbook
+- This playbook prepares the vm/node for joining a kubernetes cluster.
+
+
+```bash
+source .env
+
+ansible-playbook playbooks/k8s/prepare-node.yaml --limit sb-dc2-k8s-m1
 ```
