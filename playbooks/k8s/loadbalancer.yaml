@@ -1,0 +1,26 @@
+- name: Configure Kubernetes load balancers
+  hosts: k8s_lb
+  become: true
+  serial: 1
+
+  vars:
+    lb_verify_api: false
+
+  tasks:
+    - name: HAProxy
+      ansible.builtin.import_tasks: tasks/lb/haproxy.yaml
+      tags: haproxy
+
+    - name: Keepalived
+      ansible.builtin.import_tasks: tasks/lb/keepalived.yaml
+      tags: keepalived
+
+  handlers:
+    - name: Reload HAProxy
+      ansible.builtin.service:
+        name: haproxy
+        state: reloaded
+    - name: Reload keepalived
+      ansible.builtin.service:
+        name: keepalived
+        state: reloaded

@@ -1,0 +1,10 @@
+- name: Initialize the first control plane node
+  hosts: sb-dc2-k8s-m1
+  become: true
+
+  tasks:
+    - name: Copy the kubeadm config
+      ansible.builtin.copy:
+        src: k8s/kubeadm-init-config.yaml
+        dest: /etc/kubernetes/kubeadm-init-config.yaml
+        mode: "0600"

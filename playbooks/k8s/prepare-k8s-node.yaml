@@ -7,19 +7,19 @@
 
   tasks:
     - name: Sysctl
-      ansible.builtin.import_tasks: tasks/sysctl.yaml
+      ansible.builtin.import_tasks: tasks/k8s/sysctl.yaml
       tags: sysctl
 
     - name: Containerd
-      ansible.builtin.import_tasks: tasks/containerd.yaml
+      ansible.builtin.import_tasks: tasks/k8s/containerd.yaml
       tags: containerd
 
     - name: Kubernetes packages
-      ansible.builtin.import_tasks: tasks/kubernetes.yaml
+      ansible.builtin.import_tasks: tasks/k8s/kubernetes.yaml
       tags: kubernetes
 
     - name: Swap
-      ansible.builtin.import_tasks: tasks/swap.yaml
+      ansible.builtin.import_tasks: tasks/k8s/swap.yaml
       tags: swap
 
   handlers:

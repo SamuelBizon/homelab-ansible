@@ -1,0 +1,26 @@
+- name: Install HAProxy
+  ansible.builtin.apt:
+    name: haproxy
+    state: present
+    update_cache: true
+
+- name: Configure HAProxy
+  ansible.builtin.copy:
+    src: lb/haproxy.cfg
+    dest: /etc/haproxy/haproxy.cfg
+    mode: "0644"
+    validate: haproxy -c -f %s
+  notify: Reload HAProxy
+
+- name: Apply HAProxy changes now
+  ansible.builtin.meta: flush_handlers
+
+- name: Check the API answers through this LB
+  ansible.builtin.uri:
+    url: https://127.0.0.1:6443/readyz
+    validate_certs: false
+  register: api
+  until: api.status == 200
+  retries: 6
+  delay: 5
+  when: lb_verify_api

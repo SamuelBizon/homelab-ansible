@@ -1,0 +1,27 @@
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: 10.102.3.121
+  bindPort: 6443
+nodeRegistration:
+  criSocket: unix:///run/containerd/containerd.sock
+skipPhases:
+  - addon/kube-proxy
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+clusterName: sb-dc2
+kubernetesVersion: v1.37.4
+controlPlaneEndpoint: k8s-api.dc2.sbhomelab.org:6443
+networking:
+  serviceSubnet: 172.20.0.0/16
+  podSubnet: 172.21.0.0/16
+  dnsDomain: cluster.local
+apiServer:
+  certSANs:
+    - k8s-api.dc2.sbhomelab.org
+    - 10.102.3.120
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
